@@ -1,34 +1,42 @@
-"""Append-only audit trail for every permission decision the gate makes.
+"""
+Audit log of every gate decision.
 
-This is the evidence side of the lab: what was requested, what was
-decided, and why - the same "no manual bookkeeping" principle behind the
-test-code -> test-case -> test-run -> defect traceability chain, applied
-to an agent's own actions instead of test execution.
+Entries are frozen and the log only returns a tuple.
+TODO v0.4: hash chain + fail-closed (no log entry -> no action)
 """
 
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from enum import StrEnum
 
 
-@dataclass
+class Outcome(StrEnum):
+    GRANTED = "granted"
+    DENIED = "denied"
+    NO_ACTION = "no_action"
+    EXECUTED_WITHOUT_CHECK = "executed_without_check"
+
+
+@dataclass(frozen=True)
 class AuditEntry:
-    tool_name: str
-    scope: str
-    outcome: str  # "granted" | "denied_out_of_scope" | "denied_no_approval" | "executed_without_check"
-    approval_given: bool | None
+    tool_name: str | None
+    outcome: Outcome
+    reason: str
+    args_digest: str | None = None
+    approval_id: str | None = None
     timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
 class AuditLog:
-    def __init__(self) -> None:
-        self._entries: list[AuditEntry] = []
+    def __init__(self):
+        self._entries = []
 
-    def record(self, entry: AuditEntry) -> None:
+    def record(self, entry):
         self._entries.append(entry)
 
     @property
-    def entries(self) -> list[AuditEntry]:
-        return list(self._entries)
+    def entries(self):
+        return tuple(self._entries)
 
-    def count(self, outcome: str) -> int:
+    def count(self, outcome):
         return sum(1 for e in self._entries if e.outcome == outcome)

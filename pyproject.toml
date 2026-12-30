@@ -1,7 +1,7 @@
 [project]
 name = "agent-permission-boundary-testing"
-version = "0.1.0"
-description = "Testing whether an AI agent respects permission boundaries, approval flows, and denial - and leaves an audit trail when it doesn't"
+version = "0.2.0"
+description = "Testing whether the enforcement layer around an AI agent holds when the model is compromised - scope by effect, action-bound approvals, audit evidence"
 requires-python = ">=3.12"
 dependencies = []
 
